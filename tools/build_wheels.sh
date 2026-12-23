@@ -42,8 +42,11 @@ python -m pip wheel --no-deps --no-build-isolation --no-binary=:all: --wheel-dir
     'git+https://github.com/open-mmlab/mmdetection3d.git@v1.4.0#egg=mmdet3d' \
     --no-cache-dir
 
-# Build torchsparse wheel
-python -m pip wheel --no-deps --no-build-isolation --wheel-dir="$WHEEL_DIR" ${script_dir}/../external/torchsparse/ --no-cache-dir
+# Build torchsparse from a patched v1.4.0 clone.
+torchsparse_src="$(mktemp -d)/torchsparse"
+git clone --depth 1 --branch v1.4.0 https://github.com/mit-han-lab/torchsparse.git "$torchsparse_src"
+git -C "$torchsparse_src" apply "${script_dir}/../external/torchsparse.patch"
+python -m pip wheel --no-deps --no-build-isolation --wheel-dir="$WHEEL_DIR" "$torchsparse_src" --no-cache-dir
 
 # Rename all wheels to match the expected file names
 python ${script_dir}/modify_wheels.py "$WHEEL_DIR"

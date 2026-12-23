@@ -22,6 +22,5 @@ https://docs.github.com/en/repositories/releasing-projects-on-github/managing-re
 
 ## Torchsparse
 
-The torchsparse module was cloned from https://github.com/mit-han-lab/torchsparse/tree/v1.4.0
-
-And the patch `external/torchsparse.patch` is applied.
+torchsparse v1.4.0 is built from a clone of https://github.com/mit-han-lab/torchsparse/tree/v1.4.0 with
+`external/torchsparse.patch` applied.
