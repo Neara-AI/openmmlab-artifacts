@@ -1,0 +1,24 @@
+diff --git a/setup.py b/setup.py
+index 0a5bfa9..e2eb54a 100644
+--- a/setup.py
++++ b/setup.py
+@@ -203,8 +203,9 @@ def get_extensions():
+         if platform.system() != 'Windows':
+             if parse_version(torch.__version__) <= parse_version('1.12.1'):
+                 extra_compile_args['cxx'] = ['-std=c++14']
+-            else:
++            elif parse_version(torch.__version__) < parse_version('2.0.0'):
+                 extra_compile_args['cxx'] = ['-std=c++17']
++            # torch>=2.0 adds its own required -std when none is given.
+         else:
+             if parse_version(torch.__version__) <= parse_version('1.12.1'):
+                 extra_compile_args['cxx'] = ['/std:c++14']
+@@ -428,7 +429,7 @@ def get_extensions():
+         if 'nvcc' in extra_compile_args and platform.system() != 'Windows':
+             if parse_version(torch.__version__) <= parse_version('1.12.1'):
+                 extra_compile_args['nvcc'] += ['-std=c++14']
+-            else:
++            elif parse_version(torch.__version__) < parse_version('2.0.0'):
+                 extra_compile_args['nvcc'] += ['-std=c++17']
+ 
+         ext_ops = extension(
