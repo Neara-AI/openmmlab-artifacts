@@ -1,6 +1,6 @@
 diff --git a/pyproject.toml b/pyproject.toml
 new file mode 100644
-index 0000000..dd54c10
+index 0000000..ad0105e
 --- /dev/null
 +++ b/pyproject.toml
 @@ -0,0 +1,11 @@
@@ -9,7 +9,7 @@ index 0000000..dd54c10
 +version = "1.4.0"
 +
 +[build-system]
-+requires = ["setuptools", "wheel", "torch==2.7.1", "numpy"]
++requires = ["setuptools", "wheel", "torch==2.14.1", "numpy"]
 +build-backend = "setuptools.build_meta"
 +pythonpath = ["."]
 +
