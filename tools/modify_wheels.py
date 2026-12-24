@@ -5,7 +5,8 @@ the current date in the format YYYYMMDD. It also appends the PyTorch and
 NumPy versions to the wheel file name.
 
 To keep the wheel files valid, it modifies the content of the wheel
-files in place, updating the .dist-info directory and the METADATA file.
+files in place, updating the .dist-info directory, the METADATA file and
+the RECORD file, and re-compresses them.
 
 Example:
 
@@ -17,7 +18,10 @@ Example:
 """
 
 import argparse
+import base64
+import csv
 import datetime
+import hashlib
 import logging
 import os
 import pathlib
@@ -57,10 +61,11 @@ def get_pytorch_and_numpy_version() -> tuple[str, str]:
 def modify_wheel_content_inplace(wheel_path: str | pathlib.Path, version: str) -> None:
     """Modifies the content of a wheel file in place.
 
-    There are two main modifications:
+    There are three main modifications:
       - Rename the .dist-info/ directory to include the version.
       - Modify the METADATA file in the .dist-info/ directory to update the
         Version field.
+      - Rewrite the RECORD file so its paths and hashes match the above.
 
     Args:
         wheel_path: Path to the wheel file.
@@ -103,9 +108,26 @@ def modify_wheel_content_inplace(wheel_path: str | pathlib.Path, version: str) -
         with metadata_file.open("w") as f:
             f.write("\n".join(new_metadata_content))
 
-        # zip temp_dir as wheel_path.name
+        # Rewrite RECORD: the original lists the old dist-info paths and METADATA hash.
+        record_file = dist_info_dir / "RECORD"
+        rows = []
+        for file_path in sorted(temp_dir.rglob("*")):
+            if not file_path.is_file() or file_path in (record_file, temp_wheel):
+                continue
+            with file_path.open("rb") as f:
+                digest = hashlib.file_digest(f, "sha256").digest()
+            digest = base64.urlsafe_b64encode(digest).rstrip(b"=").decode()
+            rows.append(
+                [file_path.relative_to(temp_dir).as_posix(), f"sha256={digest}", file_path.stat().st_size]
+            )
+        rows.append([record_file.relative_to(temp_dir).as_posix(), "", ""])
+        with record_file.open("w", newline="") as f:
+            csv.writer(f).writerows(rows)
+
+        # zip temp_dir as wheel_path.name. ZipFile defaults to storing files uncompressed, which made
+        # wheels 3-4x larger than the ones pip built.
         new_wheel_path = temp_wheel
-        with zipfile.ZipFile(new_wheel_path, "w") as zip_ref:
+        with zipfile.ZipFile(new_wheel_path, "w", compression=zipfile.ZIP_DEFLATED) as zip_ref:
             for foldername, subfolders, filenames in os.walk(temp_dir):
                 # skip if self
                 for filename in filenames:
