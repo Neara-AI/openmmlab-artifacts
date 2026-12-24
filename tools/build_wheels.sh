@@ -27,7 +27,8 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # These pip dependencies need to be adjusted to match polez, especially pytorch.
 # setuptools<82: mmcv's setup.py imports pkg_resources, removed in setuptools 82.
 # ninja: without it torch compiles extension sources one at a time.
-uv pip install pip 'setuptools<82' wheel openmim 'numpy<2.0.0' ninja
+# psutil: flash-attn's setup.py imports it.
+uv pip install pip 'setuptools<82' wheel openmim 'numpy<2.0.0' ninja psutil
 
 # Install Pytorch with pip because uv pip install does not work well.
 python -m pip install 'torch==2.14.1' 'torchvision==0.29.1' --index-url=https://download.pytorch.org/whl/cu130
